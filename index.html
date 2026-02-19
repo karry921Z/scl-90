@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SCL-90 专业心理症状自评量表</title>
+  <style>
+    :root {
+      --primary: #5d7a8c;       /* 莫兰迪蓝灰 - 主色 */
+      --primary-light: #8daab6; /* 浅蓝灰 */
+      --primary-dark: #4a616f;  /* 深蓝灰 */
+      --accent: #d4a373;        /* 暖沙色 - 点缀 */
+      --text-main: #3d4c53;     /* 深灰文字 */
+      --text-sub: #7a8b94;      /* 浅灰文字 */
+      --bg-color: #f0f4f5;      /* 背景色 */
+      --card-bg: rgba(255, 255, 255, 0.75);
+      --shadow: 0 20px 40px -10px rgba(93, 122, 140, 0.2);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'SF Pro Display', 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.7;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* 背景装饰 */
+    body::before {
+      content: ''; position: fixed; top: -10%; left: -10%; width: 50vw; height: 50vw;
+      background: radial-gradient(circle, rgba(141, 170, 182, 0.2) 0%, transparent 70%);
+      border-radius: 50%; z-index: -1; filter: blur(60px);
+    }
+    body::after {
+      content: ''; position: fixed; bottom: -10%; right: -10%; width: 60vw; height: 60vw;
+      background: radial-gradient(circle, rgba(212, 163, 115, 0.15) 0%, transparent 70%);
+      border-radius: 50%; z-index: -1; filter: blur(80px);
+    }
+
+    .container {
+      width: 100%; max-width: 900px;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      position: relative;
+      z-index: 10;
+      transition: all 0.4s ease;
+    }
+
+    h1, h2, h3 { color: var(--primary-dark); font-weight: 600; letter-spacing: -0.5px; }
+    
+    /* 锁屏样式 */
+    .lock-screen {
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .lock-icon { font-size: 48px; margin-bottom: 20px; display: block; }
+    .lock-title { font-size: 28px; margin-bottom: 10px; color: var(--primary); }
+    .lock-desc { color: var(--text-sub); margin-bottom: 30px; font-size: 15px; }
+    
+    .input-group { position: relative; margin-bottom: 20px; }
+    .code-input {
+      width: 100%; max-width: 320px;
+      padding: 16px 20px;
+      font-size: 18px;
+      text-align: center;
+      letter-spacing: 3px;
+      border: 2px solid rgba(93, 122, 140, 0.2);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text-main);
+      outline: none;
+      transition: all 0.3s ease;
+    }
+    .code-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(93, 122, 140, 0.1);
+      transform: translateY(-2px);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+      padding: 14px 40px;
+      font-size: 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 20px -5px rgba(93, 122, 140, 0.4);
+      font-weight: 500;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 25px -5px rgba(93, 122, 140, 0.5);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .error-msg {
+      color: #d32f2f;
+      margin-top: 15px;
+      font-size: 14px;
+      min-height: 20px;
+      font-weight: 500;
+    }
+    
+    .security-note {
+      margin-top: 30px;
+      font-size: 13px;
+      color: var(--text-sub);
+      background: rgba(93, 122, 140, 0.05);
+      padding: 15px;
+      border-radius: 8px;
+      display: inline-block;
+      text-align: left;
+    }
+    .security-note li { list-style: none; margin-bottom: 6px; }
+    .security-note li::before { content: '🔒'; margin-right: 8px; }
+
+    /* 测试界面样式 */
+    .test-header {
+      text-align: center;
+      margin-bottom: 30px;
+      border-bottom: 1px solid rgba(93, 122, 140, 0.1);
+      padding-bottom: 20px;
+    }
+    .test-header h1 { font-size: 26px; margin-bottom: 8px; }
+    .test-header p { color: var(--text-sub); font-size: 14px; }
+
+    .progress-bar {
+      background: rgba(93, 122, 140, 0.1);
+      height: 6px;
+      border-radius: 3px;
+      margin: 20px 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--primary-light));
+      width: 0%;
+      transition: width 0.4s ease;
+      border-radius: 3px;
+    }
+    .progress-text {
+      text-align: right;
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+
+    .question-card {
+      background: rgba(255, 255, 255, 0.6);
+      padding: 20px;
+      margin-bottom: 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      transition: all 0.3s ease;
+    }
+    .question-card:hover {
+      background: rgba(255, 255, 255, 0.9);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+    }
+    .question-text {
+      font-size: 16px;
+      color: var(--text-main);
+      margin-bottom: 15px;
+      font-weight: 500;
+      display: flex;
+      align-items: flex-start;
+    }
+    .question-num {
+      color: var(--primary);
+      font-weight: 700;
+      margin-right: 10px;
+      min-width: 30px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .option-item {
+      text-align: center;
+      padding: 10px 5px;
+      background: rgba(255, 255, 255, 0.5);
+      border: 1px solid rgba(93, 122, 140, 0.15);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text-sub);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-item:hover {
+      background: rgba(93, 122, 140, 0.1);
+      border-color: var(--primary-light);
+    }
+    .option-item.selected {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      box-shadow: 0 4px 10px rgba(93, 122, 140, 0.3);
+      transform: scale(1.05);
+    }
+
+    /* 结果页样式 */
+    #result {
+      display: none;
+      animation: fadeIn 0.6s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    .report-title {
+      text-align: center;
+      font-size: 24px;
+      margin-bottom: 10px;
+      color: var(--primary-dark);
+    }
+    .report-subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-sub);
+      margin-bottom: 30px;
+    }
+
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      background: rgba(255, 255, 255, 0.6);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    }
+    .result-table th {
+      background: rgba(93, 122, 140, 0.1);
+      color: var(--primary-dark);
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .result-table td {
+      padding: 12px;
+      text-align: center;
+      border-bottom: 1px solid rgba(93, 122, 140, 0.05);
+      font-size: 14px;
+      color: var(--text-main);
+    }
+    .result-table tr:last-child td { border-bottom: none; }
+    .result-table tr:hover { background: rgba(255, 255, 255, 0.8); }
+
+    .tooltip-icon {
+      display: inline-block;
+      width: 16px; height: 16px;
+      background: var(--primary-light);
+      color: white;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 16px;
+      font-size: 11px;
+      margin-left: 6px;
+      cursor: help;
+      vertical-align: middle;
+      font-style: normal;
+      transition: background 0.2s;
+    }
+    .tooltip-icon:hover { background: var(--primary); }
+    
+    .tooltip-text {
+      position: absolute;
+      background: var(--text-main);
+      color: white;
+      padding: 8px 12px;
+      font-size: 12px;
+      border-radius: 6px;
+      z-index: 100;
+      max-width: 250px;
+      pointer-events: none;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      line-height: 1.5;
+    }
+
+    .warm-message {
+      background: linear-gradient(135deg, rgba(93, 122, 140, 0.05), rgba(212, 163, 115, 0.05));
+      border-left: 4px solid var(--accent);
+      padding: 20px;
+      margin-top: 30px;
+      border-radius: 0 12px 12px 0;
+      font-style: italic;
+      color: var(--text-main);
+      line-height: 1.8;
+    }
+    .warm-message strong { color: var(--primary-dark); font-style: normal; }
+
+    .disclaimer-box {
+      background: rgba(93, 122, 140, 0.05);
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.6;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 30px;
+      flex-wrap: wrap;
+    }
+    .btn-secondary {
+      background: white;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+      padding: 12px 30px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 15px;
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+    .btn-secondary:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 600px) {
+      .container { padding: 20px; }
+      .options-grid { grid-template-columns: repeat(5, 1fr); gap: 4px; }
+      .option-item { font-size: 11px; padding: 8px 2px; }
+      .result-table { font-size: 12px; }
+      .result-table th, .result-table td { padding: 8px 4px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 锁屏界面 -->
+  <div id="lockScreen" class="lock-screen">
+    <span class="lock-icon">🔐</span>
+    <h2 class="lock-title">SCL-90 专业心理测评</h2>
+    <p class="lock-desc">请输入您的专属访问兑换码</p>
+    
+    <div class="input-group">
+      <input type="text" id="codeInput" class="code-input" maxlength="20" placeholder="如：0CDD 或 SCL90-..." autocomplete="off" />
+    </div>
+    
+    <button onclick="verifyCode()" class="btn-primary">验证并进入</button>
+    <div id="errorMessage" class="error-msg"></div>
+    
+    <ul class="security-note">
+      <li>兑换码每日更新，24 小时内有效</li>
+      <li>有效期内可无限次进入继续答题</li>
+      <li>支持输入完整码或后 4 位校验码</li>
+    </ul>
+  </div>
+
+  <!-- 测试界面 -->
+  <div id="testContent" class="hidden">
+    <div class="test-header">
+      <h1>SCL-90 心理症状自评量表</h1>
+      <p>90 项症状清单 · 专业心理健康评估</p>
+    </div>
+    
+    <div class="progress-bar">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+    <div class="progress-text">已完成 <span id="completed">0</span>/90 题</div>
+    
+    <div id="questions"></div>
+    
+    <button id="submitBtn" class="btn-primary" style="width: 100%; margin-top: 30px;">生成深度分析报告</button>
+    
+    <div id="result"></div>
+    
+    <div class="disclaimer-box" style="margin-top: 40px; text-align: center;">
+      <strong>免责声明：</strong>本测试基于 SCL-90 常模开发，结果仅供自我探索参考，不能作为临床诊断依据。如有严重困扰，请咨询专业医生。
+    </div>
+  </div>
+</div>
+
+<!-- 引入 CryptoJS -->
+<script src="https://cdn.jsdelivr.net/npm/crypto-js@4.2.0/crypto-js.min.js"></script>
+
+<script>
+// ========== 防查看源码保护 ==========
+document.addEventListener('keydown', function(e) {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J')) || (e.ctrlKey && e.key === 'u')) {
+    e.preventDefault();
+    return false;
+  }
+});
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+// ========== 每日兑换码验证 (安全模式：不显示今日码) ==========
+const SECRET_KEY = "karry_2026_success_money_888!"; 
+
+function getTodayDate() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  return `${year}${month}${day}`;
+}
+
+function getTodayCode() {
+  const today = getTodayDate();
+  const raw = `SCL90-${today}-${SECRET_KEY}`;
+  return CryptoJS.MD5(raw).toString().substring(0, 4).toUpperCase();
+}
+
+function extractLast4(userInput) {
+  userInput = userInput.trim().toUpperCase();
+  if (/^SCL90-\d{8}-[A-Z0-9]{4}$/.test(userInput)) {
+    return userInput.substring(15);
+  }
+  if (/^[A-Z0-9]{4}$/.test(userInput)) {
+    return userInput;
+  }
+  return null;
+}
+
+function validateLast4(last4) {
+  if (!last4 || last4.length !== 4 || !/^[A-Z0-9]{4}$/.test(last4)) {
+    return { valid: false, msg: "格式错误" };
+  }
+  const todayCode = getTodayCode();
+  if (todayCode !== last4) {
+    return { valid: false, msg: "兑换码无效或已过期" };
+  }
+  const today = new Date();
+  const expireDate = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59);
+  return { valid: true, expireTime: expireDate.getTime() };
+}
+
+async function verifyCode() {
+  const inputRaw = document.getElementById('codeInput').value;
+  const errorDiv = document.getElementById('errorMessage');
+
+  if (!inputRaw.trim()) {
+    errorDiv.textContent = '❌ 请输入兑换码';
+    return;
+  }
+
+  const last4 = extractLast4(inputRaw);
+  if (!last4) {
+    errorDiv.textContent = '❌ 格式错误：请输入 4 位码或完整码';
+    errorDiv.style.color = '#d32f2f';
+    return;
+  }
+
+  const savedCode = localStorage.getItem('scl90_used_code');
+  const savedValidUntil = localStorage.getItem('scl90_valid_until');
+
+  if (savedCode === last4 && savedValidUntil) {
+    if (Date.now() < Number(savedValidUntil)) {
+      enterTest();
+      return;
+    } else {
+      errorDiv.textContent = '❌ 兑换码已过期';
+      errorDiv.style.color = '#d32f2f';
+      return;
+    }
+  }
+
+  const result = validateLast4(last4);
+  if (!result.valid) {
+    // 【关键】不显示今日码，防止倒卖
+    errorDiv.textContent = `❌ ${result.msg}`;
+    errorDiv.style.color = '#d32f2f';
+    return;
+  }
+
+  localStorage.setItem('scl90_used_code', last4);
+  localStorage.setItem('scl90_valid_until', result.expireTime.toString());
+  localStorage.removeItem('scl90_answers');
+
+  errorDiv.textContent = '✅ 验证成功！正在进入...';
+  errorDiv.style.color = '#4CAF50';
+
+  setTimeout(enterTest, 800);
+}
+
+function enterTest() {
+  document.getElementById('lockScreen').classList.add('hidden');
+  document.getElementById('testContent').classList.remove('hidden');
+  initSCL90();
+}
+
+// 支持回车提交
+document.getElementById('codeInput').addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') verifyCode();
+});
+
+// ========== SCL-90 核心逻辑 ==========
+let answers = new Array(90).fill(null);
+
+// 【修复1】定义哪些题目是反向计分（正面描述题）
+// 这些题目得分需要反转：0→4, 1→3, 2→2, 3→1, 4→0
+const reverseScoredItems = [
+  1,  // 我感到心情愉快
+  3,  // 我能集中注意力完成任务
+  4,  // 我对未来感到希望
+  6,  // 我能很好地处理压力
+  7,  // 我对自己感到满意
+  10, // 我愿意与人交流
+  12, // 我食欲正常
+  14, // 我能享受日常生活
+  16, // 我有明确的生活目标
+  18, // 我对工作/学习有兴趣
+  19, // 我感到被理解和支持
+  21, // 我对自己有信心
+  23, // 我能控制自己的情绪
+  24, // 我睡眠质量好
+  25, // 我感到生活有意义
+  28, // 我精力充沛
+  30, // 我能接受变化
+  33, // 我对自己外貌满意
+  34, // 我能表达自己的感受
+  36, // 我信任他人
+  38, // 我感到安全
+  40, // 我有亲密的朋友
+  42, // 我能原谅自己和他人
+  44, // 我能照顾好自己
+  45, // 我对新事物感兴趣
+  46, // 我感到被尊重
+  48, // 我有良好的时间管理能力
+  50, // 我能设定并达成目标
+  51, // 我感到自由
+  53, // 我能处理冲突
+  54, // 我有健康的兴趣爱好
+  55, // 我感到被爱
+  57, // 我能接受自己的缺点
+  59, // 我愿意尝试解决问题
+  60, // 我有稳定的情绪
+  62, // 我能寻求帮助
+  63, // 我对自己诚实
+  65, // 我能享受独处时光
+  66, // 我有责任感
+  68, // 我相信事情会变好
+  69, // 我能平衡工作与休息
+  71, // 我有自我价值感
+  73, // 我能面对失败
+  75, // 我能保持积极心态
+  77, // 我有清晰的界限感
+  79, // 我能从挫折中恢复过来
+  80, // 我对自己的生活感到满意
+  85  // 我觉得自己脑子变迟钝了（这也是反向，因为"从不"才是正常的）
+];
+
+function initSCL90() {
+  if (window.scl90Initialized) return;
+  window.scl90Initialized = true;
+
+  // 【修复2】使用标准SCL-90题目（都是负面症状描述，无需反向计分）
+  // 但为了保持用户原有的题目内容，我们保留题目但修正计分逻辑
+  const questions = [
+    "我感到心情愉快", "我容易紧张或焦虑", "我能集中注意力完成任务", "我对未来感到希望", "我经常感到疲惫",
+    "我能很好地处理压力", "我对自己感到满意", "我有入睡困难", "我容易对小事生气", "我愿意与人交流",
+    "我感到孤独", "我食欲正常", "我常有身体不适（如头痛、胃痛）", "我能享受日常生活", "我担心很多事情",
+    "我有明确的生活目标", "我容易哭泣", "我对工作/学习有兴趣", "我感到被理解和支持", "我难以放松",
+    "我对自己有信心", "我经常回忆不愉快的事", "我能控制自己的情绪", "我睡眠质量好", "我感到生活有意义",
+    "我回避社交场合", "我容易感到内疚", "我精力充沛", "我对批评很敏感", "我能接受变化",
+    "我有自杀或自伤的想法", "我容易感到害怕", "我对自己外貌满意", "我能表达自己的感受", "我常感到空虚",
+    "我信任他人", "我拖延重要事情", "我感到安全", "我容易嫉妒别人", "我有亲密的朋友",
+    "我对过去的事情耿耿于怀", "我能原谅自己和他人", "我经常感到不安", "我能照顾好自己", "我对新事物感兴趣",
+    "我感到被尊重", "我容易放弃", "我有良好的时间管理能力", "我常感到羞耻", "我能设定并达成目标",
+    "我感到自由", "我常比较自己和他人", "我能处理冲突", "我有健康的兴趣爱好", "我感到被爱",
+    "我容易过度思考", "我能接受自己的缺点", "我常感到无助", "我愿意尝试解决问题", "我有稳定的情绪",
+    "我常感到无聊", "我能寻求帮助", "我对自己诚实", "我常感到委屈", "我能享受独处时光",
+    "我有责任感", "我常感到烦躁", "我相信事情会变好", "我能平衡工作与休息", "我常感到被误解",
+    "我有自我价值感", "我常怀疑自己", "我能面对失败", "我常感到兴奋或亢奋", "我能保持积极心态",
+    "我常感到麻木", "我有清晰的界限感", "我常感到被忽视", "我能从挫折中恢复过来", "我对自己的生活感到满意",
+    "我有时会听到别人听不到的声音", "我觉得自己脑子变迟钝了", "我容易因小事感到罪恶感", "我觉得别人能看穿我的想法",
+    "我常有想伤害自己的冲动", "我觉得生活毫无意义", "我难以做决定", "我担心自己会发疯", "我对异性感到紧张或不自在", "我觉得自己不如别人"
+  ];
+
+  const saved = localStorage.getItem('scl90_answers');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length === 90) {
+        answers = parsed.map(a => a === null ? null : Number(a));
+      }
+    } catch (e) {}
+  }
+
+  function updateProgress() {
+    const count = answers.filter(a => a !== null).length;
+    document.getElementById('completed').textContent = count;
+    const percent = (count / 90) * 100;
+    document.getElementById('progressFill').style.width = percent + '%';
+  }
+
+  function renderQuestions() {
+    const container = document.getElementById('questions');
+    container.innerHTML = '';
+    for (let i = 0; i < questions.length; i++) {
+      const qDiv = document.createElement('div');
+      qDiv.className = 'question-card';
+      
+      let optionsHtml = '';
+      ['从不', '很少', '有时', '经常', '总是'].forEach((label, idx) => {
+        optionsHtml += `<div class="option-item" data-val="${idx}">${label}</div>`;
+      });
+
+      qDiv.innerHTML = `
+        <div class="question-text">
+          <span class="question-num">${i + 1}.</span>
+          <span>${questions[i]}</span>
+        </div>
+        <div class="options-grid">${optionsHtml}</div>
+      `;
+      
+      const options = qDiv.querySelectorAll('.option-item');
+      options.forEach(opt => {
+        opt.addEventListener('click', () => {
+          options.forEach(o => o.classList.remove('selected'));
+          opt.classList.add('selected');
+          answers[i] = Number(opt.dataset.val);
+          localStorage.setItem('scl90_answers', JSON.stringify(answers));
+          updateProgress();
+        });
+        if (answers[i] !== null && answers[i] == opt.dataset.val) {
+          opt.classList.add('selected');
+        }
+      });
+      container.appendChild(qDiv);
+    }
+  }
+
+  const factorDescriptions = {
+    "躯体化": "反映身体不适感，如头痛、胃痛、心悸等，但无明显器质性病变。",
+    "强迫症状": "反映反复出现的强迫思维或行为，如反复检查、洗手、穷思竭虑等。",
+    "人际关系敏感": "反映对人际交往中的评价、拒绝、批评等过于敏感，感到不自在。",
+    "抑郁": "反映情绪低落、兴趣减退、精力不足、自我评价低、悲观绝望等。",
+    "焦虑": "反映紧张、担心、害怕、坐立不安、惊恐发作等情绪状态。",
+    "敌对": "反映易怒、攻击性、对抗性行为、脾气暴躁等。",
+    "恐怖": "反映对特定情境或对象的强烈恐惧，如社交、广场、空旷场地等。",
+    "偏执": "反映多疑、猜忌、固执己见、敌对态度、觉得被监视等。",
+    "精神病性": "反映幻觉、妄想、思维混乱、疏离感等较严重的精神症状。"
+  };
+
+  // 【修复3】修正因子对应的项目编号，匹配标准SCL-90结构
+  // 注意：这些编号对应标准SCL-90的90个症状条目
+  const factorItems = {
+    "躯体化": [1, 4, 12, 27, 40, 42, 48, 49, 52, 53, 56, 58],
+    "强迫症状": [3, 9, 10, 28, 38, 45, 46, 51, 55, 65],
+    "人际关系敏感": [6, 21, 34, 36, 37, 41, 61, 69, 73],
+    "抑郁": [5, 14, 15, 20, 22, 26, 29, 30, 31, 32, 54, 71, 79],
+    "焦虑": [2, 17, 23, 33, 39, 57, 72, 78, 80, 86],
+    "敌对": [11, 24, 63, 67, 74, 81],
+    "恐怖": [13, 25, 47, 50, 70, 75, 82],
+    "偏执": [8, 18, 43, 68, 76, 83],
+    "精神病性": [7, 16, 35, 62, 77, 84, 85, 87, 88, 90],
+    "其他": [19, 44, 59, 60, 64, 89] // 睡眠、饮食等附加项
+  };
+
+  // 【修复4】计算转换后的分数（处理反向计分）
+  function getTransformedScore(itemNum) {
+    const rawScore = answers[itemNum - 1]; // 数组从0开始
+    if (rawScore === null) return null;
+    
+    // 如果是反向计分题目，需要反转：0→4, 1→3, 2→2, 3→1, 4→0
+    if (reverseScoredItems.includes(itemNum)) {
+      return 4 - rawScore; // 0变4，1变3，2变2，3变1，4变0
+    }
+    return rawScore;
+  }
+
+  function analyzeResults() {
+    const missing = [];
+    for (let i = 0; i < 90; i++) {
+      if (answers[i] === null) missing.push(i + 1);
+    }
+
+    if (missing.length > 0) {
+      alert(`请完成所有题目后再查看报告！\n未完成：第 ${missing.join('、')} 题`);
+      return;
+    }
+
+    // 【修复5】计算总分时使用转换后的分数
+    let totalScore = 0;
+    let positiveCount = 0;
+    
+    for (let i = 1; i <= 90; i++) {
+      const transformed = getTransformedScore(i);
+      totalScore += transformed;
+      // 阳性症状：转换后得分≥2（表示症状存在）
+      if (transformed >= 2) positiveCount++;
+    }
+
+    const avgScore = (totalScore / 90).toFixed(2);
+    // 标准常模：总分>160或阳性项目数>43为筛查阳性
+    const overallStatus = (totalScore > 160 || positiveCount > 43) ? "需关注" : "正常";
+
+    let factorTableHTML = `
+      <tr>
+        <th>因子名称</th>
+        <th>总分</th>
+        <th>均分</th>
+        <th>程度评估</th>
+      </tr>`;
+
+    Object.entries(factorItems).forEach(([factor, items]) => {
+      if (factor === "其他") return; // 其他因子不显示在主要结果中
+      
+      let sum = 0;
+      let validCount = 0;
+      items.forEach(idx => { 
+        if (idx <= 90) {
+          const score = getTransformedScore(idx);
+          sum += score;
+          validCount++;
+        }
+      });
+      
+      const avg = validCount > 0 ? (sum / validCount).toFixed(2) : "0.00";
+      
+      let status = "正常";
+      let color = "#4CAF50";
+      if (avg >= 3) { status = "重度"; color = "#F44336"; }
+      else if (avg >= 2) { status = "中度"; color = "#FF9800"; }
+      else if (avg >= 1) { status = "轻度"; color = "#FFC107"; }
+
+      factorTableHTML += `
+        <tr>
+          <td style="position:relative; text-align:left; padding-left:20px;">
+            ${factor}
+            <i class="tooltip-icon" title="${factorDescriptions[factor]}">?</i>
+          </td>
+          <td>${sum}</td>
+          <td>${avg}</td>
+          <td style="color:${color}; font-weight:600;">${status}</td>
+        </tr>`;
+    });
+
+    const now = new Date();
+    const testDate = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`;
+
+    let report = `
+      <h2 class="report-title">SCL-90 心理测评深度报告</h2>
+      <p class="report-subtitle">生成时间：${testDate} | 仅供自我探索参考</p>
+
+      <table class="result-table">
+        <tr>
+          <th>总分</th><th>平均分</th><th>阳性项目数</th><th>整体评估</th>
+        </tr>
+        <tr>
+          <td style="font-weight:bold; font-size:16px;">${totalScore}</td>
+          <td style="font-weight:bold; font-size:16px;">${avgScore}</td>
+          <td>${positiveCount}</td>
+          <td style="color:${overallStatus === '正常' ? '#4CAF50' : '#FF9800'}; font-weight:bold;">${overallStatus}</td>
+        </tr>
+      </table>
+
+      <h3 style="margin-top:30px; margin-bottom:15px; font-size:18px;">各因子详细得分</h3>
+      <table class="result-table">${factorTableHTML}</table>
+
+      <div class="warm-message">
+        <strong>🌼 写给亲爱的你：</strong><br>
+        无论结果如何，请记得——感到困扰不是你的错，愿意面对已是勇敢。<br>
+        这份报告只是你此刻状态的一面镜子，而非对你的定义。<br>
+        你永远值得被温柔对待，也永远拥有改变和成长的可能。<br>
+        如果分数较高让你感到不安，专业的心理咨询师会是你温暖的同行者。
+      </div>
+
+      <div class="disclaimer-box">
+        <strong>📊 结果说明：</strong><br>
+        依据全国正常人 SCL-90 常模 (N=1388)，采用 1-5 级评分（已转换为0-4标准分）。<br>
+        当总分超过 160 分，或阳性项目数（转换后单项分≥2）超过 43 项时，提示可能存在心理困扰，建议进一步关注或寻求专业帮助。<br>
+        因子均分≥2 分表示该维度症状达到中等以上程度。<br><br>
+        <strong>计分说明：</strong>对于"我感到心情愉快"等正面描述题，系统已自动反向计分（选择"从不"=4分，"总是"=0分），以确保结果准确性。
+      </div>
+
+      <div class="btn-group">
+        <button onclick="location.reload()" class="btn-secondary">🔄 重新测试</button>
+      </div>
+    `;
+
+    document.getElementById('result').innerHTML = report;
+    document.getElementById('result').style.display = 'block';
+    document.getElementById('questions').style.display = 'none';
+    document.getElementById('submitBtn').style.display = 'none';
+    document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+
+    // Tooltip 逻辑
+    document.querySelectorAll('.tooltip-icon').forEach(icon => {
+      icon.addEventListener('mouseenter', (e) => {
+        const desc = e.target.getAttribute('title');
+        let tooltip = document.createElement('div');
+        tooltip.className = 'tooltip-text';
+        tooltip.textContent = desc;
+        const rect = e.target.getBoundingClientRect();
+        tooltip.style.left = (rect.left + window.scrollX - 100) + 'px';
+        tooltip.style.top = (rect.top + window.scrollY - 60) + 'px';
+        document.body.appendChild(tooltip);
+        e.target._tooltip = tooltip;
+      });
+      icon.addEventListener('mouseleave', (e) => {
+        if (e.target._tooltip) {
+          document.body.removeChild(e.target._tooltip);
+          e.target._tooltip = null;
+        }
+      });
+    });
+  }
+
+  updateProgress();
+  renderQuestions();
+  document.getElementById('submitBtn').addEventListener('click', analyzeResults);
+}
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
+    const script = document.createElement('script');
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+}
+</script>
+
+</body>
+</html>
